@@ -280,6 +280,7 @@ idepot staging release
   node/npm    : $(node --version) / $(npm --version)
   built-at    : $(date -u +%Y-%m-%dT%H:%M:%SZ)
   verification: $([[ $SKIP_TESTS -eq 1 ]] && echo "SKIPPED (--skip-tests)" || echo "lint + typecheck:clean + build + unit tests + integration tests + migration smoke (the exact CI sequence)")
+  install    : $([[ $SKIP_INSTALL -eq 1 ]] && echo "REUSED existing node_modules (--skip-install — hermetic packaging test mode; CI reproduces the clean-room install from package-lock.json on the pushed head)" || echo "clean-room npm ci from package-lock.json")
   policy      : dry-run-default deploy; releases/<sha>/ + current symlink; additive-only migrations
   runner      : tsx $TSX_VERSION pinned under runner/node_modules
 EOF
