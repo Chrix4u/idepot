@@ -100,7 +100,13 @@ else
   npm run build
   npm test
   npm run test:integration
-  npm run migration:smoke
+  # the migration smoke needs a PostgreSQL legacy_raw target — CI provides the
+  # service; a self-contained release build provisions a disposable embedded one
+  if [[ -n "${IDEPOT_MIGRATION_PG_ADMIN_URL:-}" ]]; then
+    npm run migration:smoke
+  else
+    node scripts/deploy/run-smoke-embedded.mjs
+  fi
 fi
 
 # ---------------------------------------------------------------- 4. assemble
