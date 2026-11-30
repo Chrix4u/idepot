@@ -46,6 +46,11 @@ try {
   await pg.createDatabase('idepot_release_smoke');
   const url = `postgresql://postgres:postgres_release_smoke@127.0.0.1:${port}/idepot_release_smoke`;
   console.log(`[release-smoke] embedded PostgreSQL up on 127.0.0.1:${port}`);
+  // CI order: apply migrations to the target DB FIRST, then run the smoke
+  const mig = spawnSync('npx', ['tsx', 'infra/migrations/run.ts', '--url', url], { stdio: 'inherit' });
+  if (mig.status !== 0) {
+    throw new Error(`migrations failed (exit ${mig.status})`);
+  }
   const dumpIdx = process.argv.indexOf('--dump');
   const dump = dumpIdx >= 0 ? process.argv[dumpIdx + 1] : undefined;
   const args = ['run', 'migration:smoke'];
